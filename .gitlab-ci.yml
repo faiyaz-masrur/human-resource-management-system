@@ -23,9 +23,8 @@ build_images:
     - docker compose build  
     - docker compose push     
   rules:
-    - when: always
-  only:
-    - main
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
 
 # -------------------------
 #   DEPLOY
@@ -49,8 +48,9 @@ deploy_production:
         echo 'Cleaning old images...'
         docker system prune -f
       "
-  only:
-    - main
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
 
   environment:
     name: production
