@@ -25,26 +25,6 @@ class NotificationListView(ListAPIView):
         ).order_by('-created_at')
 
 
-class NotificationUnreadCountView(APIView):
-    """
-    Returns the count of unread notifications for the authenticated employee.
-    """
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request, format=None):
-        try:
-            unread_count = Notification.objects.filter(
-                employee=request.user,
-                is_read=False
-            ).count()
-            
-            return Response({'unread_count': unread_count}, status=status.HTTP_200_OK)
-        except Exception as e:
-            return Response(
-                {'error': f'Error fetching unread notifications: {str(e)}'},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
-
 
 class NotificationMarkReadView(APIView):
     """
@@ -52,21 +32,10 @@ class NotificationMarkReadView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
-    def post(self, request, pk=None, format=None):
-
-        employee_profile = request.user
-
-        if pk is not None:
-            # Mark a specific notification as read
-            notification = get_object_or_404(Notification, pk=pk, employee=employee_profile)
-            notification.is_read = True
-            notification.save(update_fields=['is_read'])
-            return Response({'detail': f'Notification {pk} marked as read.'}, status=status.HTTP_200_OK)
-        else:
-            # Mark all unread notifications as read
-            unread_notifications = Notification.objects.filter(
-                employee=employee_profile,
-                is_read=False
-            )
-            count = unread_notifications.update(is_read=True)
-            return Response({'detail': f'{count} notifications marked as read.'}, status=status.HTTP_200_OK)
+    def post(self, request):
+        unread_notifications = Notification.objects.filter(
+            employee=request.user,
+            is_read=False
+        )
+        count = unread_notifications.update(is_read=True)
+        return Response({'detail': f'{count} notifications marked as read.'}, status=status.HTTP_200_OK)

@@ -281,11 +281,11 @@ class AppraisalDetailsSerializer(serializers.ModelSerializer):
     class Meta:
         model = AppraisalDetails
         fields = [
-            "id", "emp_id", "emp_name", "emp_dept", "emp_grade", "emp_des", "emp_join",
+            "id", "emp_id", "emp_name", "emp_dept", "emp_grade", "emp_des", "emp_join", "factor"
             "appraisal_start_date", "appraisal_end_date", "active_status"
         ]
         read_only_fields = [
-            "id", "emp_id", "emp_name", "emp_dept", "emp_grade", "emp_des", "emp_join", "active_status"
+            "id", "emp_id", "emp_name", "emp_dept", "emp_grade", "emp_des", "emp_join", "active_status", "factor"
         ]
 
 

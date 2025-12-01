@@ -35,7 +35,6 @@ services:
     container_name: hr_orbit_backend
     restart: unless-stopped
     volumes:
-      # backend expects STATIC_ROOT=/backend/static and MEDIA_ROOT=/backend/media
       - hr_orbit_static_volume:/backend/static
       - hr_orbit_media_volume:/backend/media
     depends_on:

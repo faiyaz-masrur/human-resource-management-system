@@ -70,5 +70,6 @@ else
 fi
 
 
-echo "Starting Gunicorn..."
-exec gunicorn backend.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 120
+echo "Starting Daphne..."
+exec daphne -b 0.0.0.0 -p 8000 backend.asgi:application
+
