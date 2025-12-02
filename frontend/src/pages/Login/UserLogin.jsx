@@ -6,9 +6,7 @@ import LoginImage from "../../assets/login_page_image.png";
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFaceSadTear } from '@fortawesome/free-regular-svg-icons';
-import axios from 'axios';
-
-const baseURL = import.meta.env.VITE_API_URL;
+import apiWithoutAuth from '../../services/apiWithoutAuth';
 
 const UserLogin = () => {
   const { login } = useAuth();
@@ -25,7 +23,7 @@ const UserLogin = () => {
     setIsSubmitting(true);
 
     try {
-      const response = await axios.post(`${baseURL}/system/auth/login/`, { 
+      const response = await apiWithoutAuth.post(`system/auth/login/`, { 
         email, 
         password 
       });

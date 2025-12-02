@@ -1,7 +1,7 @@
 // DashboardLayout.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Outlet } from 'react-router-dom';
-
+import { useAuth } from '../../contexts/AuthContext';
 
 // Layout components
 import Sidebar from './Sidebar';
@@ -12,10 +12,42 @@ const DashboardLayout = () => {
   const [showSidebar, setShowSidebar] = useState(false);
   const [showRightPanel, setShowRightPanel] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const { token } = useAuth();
+  const ws = useRef(null);
 
-  const updateUnreadCount = (newVal) => {
-    setUnreadCount(newVal);
-  };
+  useEffect(() => {
+    if (!token) return;
+
+    // Replace with your backend WebSocket URL
+    const wsUrl = `${import.meta.env.VITE_WS_URL}/notifications/?token=${token}`;
+    ws.current = new WebSocket(wsUrl);
+
+    ws.current.onopen = () => {
+      console.log("WebSocket connected");
+    };
+
+    ws.current.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === "unread_count") {
+          setUnreadCount(data.count);
+        }
+      } catch (err) {
+        console.error("Error parsing WebSocket message", err);
+        setUnreadCount(0);
+      }
+    };
+
+    ws.current.onclose = () => {
+      console.log("WebSocket disconnected");
+    };
+
+    return () => {
+      if (ws.current) {
+        ws.current.close();
+      }
+    };
+  }, [token]); 
 
   // Toggle handlers
   const toggleSidebar = () => setShowSidebar(v => !v);
@@ -73,17 +105,19 @@ const DashboardLayout = () => {
         <Outlet />
       </main>
       
-      <NotificationSidebar
-        className={`notification-sidebar ${showRightPanel ? 'show' : ''}`}
-        onClose={() => setShowRightPanel(false)}
-        unreadCount={unreadCount}
-        updateUnreadCount={updateUnreadCount}
-      />
+      
+      {showRightPanel && (
+        <NotificationSidebar
+          className={`notification-sidebar ${showRightPanel ? 'show' : ''}`}
+          onClose={() => setShowRightPanel(false)}
+          unreadCount={unreadCount}
+        />
+      )}
 
       <Navbar
         onMenuClick={toggleSidebar}
+        onRightPanelClick={toggleRightPanel}
         unreadCount={unreadCount}
-        updateUnreadCount={updateUnreadCount}
       />
 
       {/* Panel overlay for mobile/overlay mode */}

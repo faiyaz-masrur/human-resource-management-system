@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../../services/api';
 
-const NotificationSidebar = ({ className, unreadCount, updateUnreadCount }) => {
+const NotificationSidebar = ({ className, onClose, unreadCount }) => {
   const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ const NotificationSidebar = ({ className, unreadCount, updateUnreadCount }) => {
     try {
       await api.post('notifications/mark-all-read/');
       fetchNotifications(); // refresh list after marking all as read
-      updateUnreadCount(0);
+      onClose(); 
     } catch (error) {
       console.error('Error marking all as read:', error);
     }

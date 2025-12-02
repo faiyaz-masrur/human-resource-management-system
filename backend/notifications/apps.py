@@ -14,6 +14,7 @@ class NotificationsConfig(AppConfig):
         # Your scheduler startup code here (make sure it's correct)
         try:
             # Import the signal file so the handlers are registered
+            from . import signals
             from .timers import send_review_notifications
             from .timers import send_appraisal_time_notifications
         except ImportError as e:

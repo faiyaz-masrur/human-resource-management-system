@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api'; 
 
-const Navbar = ({ onMenuClick, unreadCount, updateUnreadCount }) => {
+const Navbar = ({ onMenuClick, onRightPanelClick, unreadCount }) => {
     const { user, logout } = useAuth();
     const [dropdownOpen, setDropdownOpen] = useState(false); 
 
@@ -26,25 +26,6 @@ const Navbar = ({ onMenuClick, unreadCount, updateUnreadCount }) => {
 
     const activePage = "Dashboard";
     const menuTitle = "Menu";
-
-    const fetchUnreadCount = async () => {
-        try {
-            const response = await api.get('notifications/unread-count/');
-            console.log("Notification unread count:", response.data)
-            if (response.data.unread_count){
-                updateUnreadCount(response.data.unread_count);
-            }      
-        } catch (error) {
-            console.error('Error fetching unread count:', error);
-        }
-    };
-
-    useEffect(() => {
-        fetchUnreadCount();
-        const interval = setInterval(fetchUnreadCount, 30000); // auto-refresh every 30s
-        return () => clearInterval(interval);
-    }, []);
-
 
     const handleLogout = () => {
         logout();
@@ -89,7 +70,7 @@ const Navbar = ({ onMenuClick, unreadCount, updateUnreadCount }) => {
                 </div>
 
                 {/* 🔔 Notification Icon with Count */}
-                <span className="notification-toggle" style={{ position: 'relative' }}>
+                <span className="notification-toggle" onClick={onRightPanelClick} style={{ position: 'relative' }}>
                     <Bell size={20} />
                     {unreadCount > 0 && (
                         <span
