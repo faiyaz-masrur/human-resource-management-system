@@ -30,6 +30,10 @@ const EmployeesAddress = ({ view, employee_id, onNext, onBack }) => {
   const [policeStationListPresent, setPoliceStationListPresent] = useState([]);
   const [policeStationListParmanent, setPoliceStationListParmanent] = useState([]);
   const [rolePermissions, setRolePermissions] = useState({});
+  
+  // NEW: State for "Other" police station option
+  const [showOtherPoliceStation, setShowOtherPoliceStation] = useState(false);
+  const [otherPoliceStationValue, setOtherPoliceStationValue] = useState("");
 
   useEffect(() => {
     const fetchRolePermissions = async () => {
@@ -130,14 +134,32 @@ const EmployeesAddress = ({ view, employee_id, onNext, onBack }) => {
     fetchPoliceStationListParmanent();
   }, [districtIdParmanent]);
 
+  // UPDATED: Handle change with police station "other" option
   const handleChange = (field, value) => {
-    setAddressDetails((prev) => ({ ...prev, [field]: value }));
+    // Special handling for police station "other" option
+    if (field === "permanent_police_station") {
+      if (value === "other") {
+        setShowOtherPoliceStation(true);
+        setAddressDetails((prev) => ({ ...prev, [field]: "" }));
+      } else {
+        setShowOtherPoliceStation(false);
+        setOtherPoliceStationValue("");
+        setAddressDetails((prev) => ({ ...prev, [field]: value }));
+      }
+    } else {
+      setAddressDetails((prev) => ({ ...prev, [field]: value }));
+    }
   };
 
 
   const validateAddress = (address) => {
+    // Present Address validations - ALL REQUIRED
     if (!address.present_house?.trim()) {
       toast.warning("Present House is required.");
+      return false;
+    }
+    if (!address.present_road_block_sector?.trim()) {
+      toast.warning("Present Road/Block/Sector is required.");
       return false;
     }
     if (!address.present_city_village?.trim()) {
@@ -148,18 +170,12 @@ const EmployeesAddress = ({ view, employee_id, onNext, onBack }) => {
       toast.warning("Present District is required.");
       return false;
     }
-    if (!address.present_police_station) {
-      toast.warning("Present Police Station is required.");
-      return false;
-    }
     if (!address.present_postal_code?.trim()) {
       toast.warning("Present Postal Code is required.");
       return false;
     }
-    if (!address.permanent_house?.trim()) {
-      toast.warning("Permanent House is required.");
-      return false;
-    }
+
+    // Permanent Address validations
     if (!address.permanent_city_village?.trim()) {
       toast.warning("Permanent City/Village is required.");
       return false;
@@ -168,10 +184,20 @@ const EmployeesAddress = ({ view, employee_id, onNext, onBack }) => {
       toast.warning("Permanent District is required.");
       return false;
     }
-    if (!address.permanent_police_station) {
-      toast.warning("Permanent Police Station is required.");
-      return false;
+    
+    // UPDATED: Police station validation for "other" option
+    if (showOtherPoliceStation) {
+      if (!otherPoliceStationValue?.trim()) {
+        toast.warning("Please enter police station name.");
+        return false;
+      }
+    } else {
+      if (!address.permanent_police_station) {
+        toast.warning("Permanent Police Station is required.");
+        return false;
+      }
     }
+    
     if (!address.permanent_postal_code?.trim()) {
       toast.warning("Permanent Postal Code is required.");
       return false;
@@ -181,52 +207,62 @@ const EmployeesAddress = ({ view, employee_id, onNext, onBack }) => {
   };
 
 
+  // UPDATED: Handle save with other police station value
   const handleSave = async () => {
     if (!validateAddress(addressDetails)) return;
-    console.log("Address to save:", addressDetails);
+    
+    // Prepare data with other police station value if selected
+    const saveData = {
+      ...addressDetails,
+      permanent_police_station: showOtherPoliceStation ? null : addressDetails.permanent_police_station,
+      permanent_police_station_custom: showOtherPoliceStation ? otherPoliceStationValue : "",
+    };
+    
+    console.log("Address to save:", saveData);
+    
     try {
       if(employee_id && (view.isEmployeeProfileView || view.isAddNewEmployeeProfileView)){
-        if(!addressDetails.id){
+        if(!saveData.id){
           if (!rolePermissions.create) {
             toast.warning("You don't have permission to create.");
             return;
           }
-          const res = await api.post(`employees/employee-address/${employee_id}/`, addressDetails);
+          const res = await api.post(`employees/employee-address/${employee_id}/`, saveData);
           if(res.status === 201){
             toast.success("Address created successfully!");
-            setAddressDetails(res?.data || addressDetails);
+            setAddressDetails(res?.data || saveData);
           }
         } else {
           if (!rolePermissions.edit) {
             toast.warning("You don't have permission to edit.");
             return;
           }
-          const res = await api.put(`employees/employee-address/${employee_id}/`, addressDetails);
+          const res = await api.put(`employees/employee-address/${employee_id}/`, saveData);
           if(res.status === 200){
             toast.success("Address updated successfully!");
-            setAddressDetails(res?.data || addressDetails);
+            setAddressDetails(res?.data || saveData);
           }
         }
       } else if(view.isOwnProfileView){
-        if(!addressDetails.id){
+        if(!saveData.id){
           if (!rolePermissions.create) {
             toast.warning("You don't have permission to create.");
             return;
           }
-          const res = await api.post(`employees/my-address/`, addressDetails);
+          const res = await api.post(`employees/my-address/`, saveData);
           if(res.status === 201){
             toast.success("Address created successfully!");
-            setAddressDetails(res?.data || addressDetails);
+            setAddressDetails(res?.data || saveData);
           }
         } else {
           if (!rolePermissions.edit) {
             toast.warning("You don't have permission to edit.");
             return;
           }
-          const res = await api.put(`employees/my-address/`, addressDetails);
+          const res = await api.put(`employees/my-address/`, saveData);
           if(res.status === 200){
             toast.success("Address updated successfully!");
-            setAddressDetails(res?.data || addressDetails);
+            setAddressDetails(res?.data || saveData);
           }
         }
       } else {
@@ -259,12 +295,12 @@ const EmployeesAddress = ({ view, employee_id, onNext, onBack }) => {
               />
             </div>
 
-            {/* Road/Block/Sector */}
+            {/* Road/Block/Sector - REQUIRED */}
             <div className="input-group">
-              <label>Road/Block/Sector</label>
+              <label>Road/Block/Sector*</label>
               <input
                 type="text"
-                placeholder=""
+                placeholder="Enter details"
                 value={addressDetails.present_road_block_sector || ""}
                 onChange={(e) => handleChange("present_road_block_sector", e.target.value)}
                 disabled={addressDetails.id ? !rolePermissions.edit : !rolePermissions.create}
@@ -273,25 +309,25 @@ const EmployeesAddress = ({ view, employee_id, onNext, onBack }) => {
 
             {/* City/Village */}
             <div className="input-group">
-              <label>Area</label>
+              <label>Area*</label>
               <input
                 type="text"
-                placeholder=""
+                placeholder="Enter area"
                 value={addressDetails.present_city_village || ""}
                 onChange={(e) => handleChange("present_city_village", e.target.value)}
                 disabled={addressDetails.id ? !rolePermissions.edit : !rolePermissions.create}
               />
             </div>
 
-            {/* Police Station */}
+            {/* Police Station - KEEP COMMENTED OUT as per requirement */}
             {/* <div className="input-group">
-              <label>Police Station</label>
+              <label>Police Station*</label>
               <select
                 value={addressDetails.present_police_station || ""}
                 onChange={(e) => handleChange("present_police_station", e.target.value)}
                 disabled={addressDetails.id ? !rolePermissions.edit : !rolePermissions.create}
               >
-                <option value="">Pallabi</option>
+                <option value="">-- Select --</option>
                 {policeStationListPresent.map((policeStation) => (
                   <option key={policeStation.id} value={policeStation.id}>{policeStation.name}</option>
                 ))}
@@ -300,7 +336,7 @@ const EmployeesAddress = ({ view, employee_id, onNext, onBack }) => {
 
             {/* District */}
             <div className="input-group">
-              <label>District</label>
+              <label>District*</label>
               <select
                 value={addressDetails.present_district || ""}
                 onChange={(e) => {
@@ -309,7 +345,7 @@ const EmployeesAddress = ({ view, employee_id, onNext, onBack }) => {
                 }}
                 disabled={addressDetails.id ? !rolePermissions.edit : !rolePermissions.create}
               >
-                <option value="">Dhaka</option>
+                <option value="">-- Select --</option>
                 {districtListPresent.map((district) => (
                   <option key={district.id} value={district.id}>{district.name}</option>
                 ))}
@@ -318,10 +354,10 @@ const EmployeesAddress = ({ view, employee_id, onNext, onBack }) => {
 
             {/* Postal Code */}
             <div className="input-group">
-              <label>Postal Code</label>
+              <label>Postal Code*</label>
               <input
                 type="number"
-                placeholder=""
+                placeholder="Enter postal code"
                 value={addressDetails.present_postal_code || ""}
                 onChange={(e) => handleChange("present_postal_code", e.target.value)}
                 disabled={addressDetails.id ? !rolePermissions.edit : !rolePermissions.create}
@@ -335,45 +371,45 @@ const EmployeesAddress = ({ view, employee_id, onNext, onBack }) => {
           <div className="section-header">Permanent Address</div>
           
           <div className="address-grid">
-            {/* House, Apartment */}
+            {/* House, Apartment - NOT REQUIRED */}
             <div className="input-group">
-              <label>House, Apartment*</label>
+              <label>House, Apartment</label>
               <input
                 type="text"
-                placeholder="Enter details"
+                placeholder="Optional"
                 value={addressDetails.permanent_house || ""}
                 onChange={(e) => handleChange("permanent_house", e.target.value)}
                 disabled={addressDetails.id ? !rolePermissions.edit : !rolePermissions.create}
               />
             </div>
 
-            {/* Road/Block/Sector */}
+            {/* Road/Block/Sector - NOT REQUIRED */}
             <div className="input-group">
               <label>Road/Block/Sector</label>
               <input
                 type="text"
-                placeholder=""
+                placeholder="Optional"
                 value={addressDetails.permanent_road_block_sector || ""}
                 onChange={(e) => handleChange("permanent_road_block_sector", e.target.value)}
                 disabled={addressDetails.id ? !rolePermissions.edit : !rolePermissions.create}
               />
             </div>
 
-            {/* City/Village */}
+            {/* City/Village - REQUIRED */}
             <div className="input-group">
-              <label>City/Village/Area</label>
+              <label>City/Village/Area*</label>
               <input
                 type="text"
-                placeholder=""
+                placeholder="Enter details"
                 value={addressDetails.permanent_city_village || ""}
                 onChange={(e) => handleChange("permanent_city_village", e.target.value)}
                 disabled={addressDetails.id ? !rolePermissions.edit : !rolePermissions.create}
               />
             </div>
 
-            {/* District */}
+            {/* District - REQUIRED */}
             <div className="input-group">
-              <label>District</label>
+              <label>District*</label>
               <select
                 value={addressDetails.permanent_district || ""}
                 onChange={(e) => {
@@ -382,36 +418,61 @@ const EmployeesAddress = ({ view, employee_id, onNext, onBack }) => {
                 }}
                 disabled={addressDetails.id ? !rolePermissions.edit : !rolePermissions.create}
               >
-                <option value="">Dhaka</option>
+                <option value="">-- Select --</option>
                 {districtListParmanent.map((district) => (
                   <option key={district.id} value={district.id}>{district.name}</option>
                 ))}
               </select>
             </div>
 
-
-            {/* Police Station */}
+            {/* Police Station - REQUIRED with "Other" option */}
             <div className="input-group">
-              <label>Police Station</label>
-              <select
-                value={addressDetails.permanent_police_station || ""}
-                onChange={(e) => handleChange("permanent_police_station", e.target.value)}
-                disabled={addressDetails.id ? !rolePermissions.edit : !rolePermissions.create}
-              >
-                <option value="">--</option>
-                {policeStationListParmanent.map((policeStation) => (
-                  <option key={policeStation.id} value={policeStation.id}>{policeStation.name}</option>
-                ))}
-              </select>
+              <label>Police Station*</label>
+              {!showOtherPoliceStation ? (
+                <select
+                  value={addressDetails.permanent_police_station || ""}
+                  onChange={(e) => handleChange("permanent_police_station", e.target.value)}
+                  disabled={addressDetails.id ? !rolePermissions.edit : !rolePermissions.create}
+                >
+                  <option value="">-- Select --</option>
+                  {policeStationListParmanent.map((policeStation) => (
+                    <option key={policeStation.id} value={policeStation.id}>
+                      {policeStation.name}
+                    </option>
+                  ))}
+                  {/* NEW: "Other" option */}
+                  <option value="other">Other (Please specify)</option>
+                </select>
+              ) : (
+                <div className="other-input-container">
+                  <input
+                    type="text"
+                    placeholder="Enter police station name"
+                    value={otherPoliceStationValue}
+                    onChange={(e) => setOtherPoliceStationValue(e.target.value)}
+                    disabled={addressDetails.id ? !rolePermissions.edit : !rolePermissions.create}
+                  />
+                  <button 
+                    type="button"
+                    className="back-to-select-btn"
+                    onClick={() => {
+                      setShowOtherPoliceStation(false);
+                      setOtherPoliceStationValue("");
+                      handleChange("permanent_police_station", "");
+                    }}
+                  >
+                    Back to List
+                  </button>
+                </div>
+              )}
             </div>
 
-
-            {/* Postal Code */}
+            {/* Postal Code - REQUIRED */}
             <div className="input-group">
-              <label>Postal Code</label>
+              <label>Postal Code*</label>
               <input
                 type="number"
-                placeholder=""
+                placeholder="Enter postal code"
                 value={addressDetails.permanent_postal_code || ""}
                 onChange={(e) => handleChange("permanent_postal_code", e.target.value)}
                 disabled={addressDetails.id ? !rolePermissions.edit : !rolePermissions.create}
@@ -423,14 +484,14 @@ const EmployeesAddress = ({ view, employee_id, onNext, onBack }) => {
         {/* Save Button */}
         {(addressDetails.id ? rolePermissions.edit : rolePermissions.create) && (
           <div className="save-container">
-            <button className="save-btn" onClick={() => { onNext(); handleSave(); }}>
-              Next
+            <button className="save-btn" onClick={handleSave}>
+              Save
             </button>
           </div>
         )}
       </div>
 
-         {/* Navigation Buttons - Back button on right side before Next */}
+      {/* Navigation Buttons */}
       <div className="navigation-buttons">
         <div className="left-buttons">
         </div>

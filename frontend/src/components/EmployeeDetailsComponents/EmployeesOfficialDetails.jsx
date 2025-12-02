@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import api from '../../services/api';
 import { useAuth } from "../../contexts/AuthContext";
 import { toast } from "react-toastify";
+import Windows11Calendar from './Calendar/Windows11Calendar';
+
 
 const EmployeesOfficialDetails = ({ view, employee_id, set_employee_id, onNext }) => {
   const { user } = useAuth();
@@ -209,7 +211,9 @@ const EmployeesOfficialDetails = ({ view, employee_id, set_employee_id, onNext }
 
 
   const validateOfficialDetails = (details) => {
-    const companyEmailPattern = /^[a-zA-Z0-9._%+-]+@sonaliintellect\.com$/;
+    // NEW: Updated email pattern to allow both company and personal emails
+    const allowedEmailPattern = /^[a-zA-Z0-9._%+-]+@(sonaliintellect\.com|gmail\.com|yahoo\.com|outlook\.com|hotmail\.com|live\.com|icloud\.com|protonmail\.com|aol\.com)$/;
+    
     if (!details.id?.trim()) {
       toast.warning("Employee ID is required.");
       return false;
@@ -218,9 +222,10 @@ const EmployeesOfficialDetails = ({ view, employee_id, set_employee_id, onNext }
       toast.warning("Email is required.");
       return false;
     }
-    if (!companyEmailPattern.test(details.email)) {
-      toast.warning("Please use a valid Sonali Intellect email (example@sonaliintellect.com).");
-      return;
+    // NEW: Updated validation to allow both company and personal emails
+    if (!allowedEmailPattern.test(details.email)) {
+      toast.warning("Please use a valid Sonali Intellect email or supported personal email provider.");
+      return false;
     }
     if (!details.name?.trim()) {
       toast.warning("Name is required.");
@@ -431,17 +436,14 @@ const EmployeesOfficialDetails = ({ view, employee_id, set_employee_id, onNext }
             </select>
           </div>
 
-          <div className="form-group">
-            <label>Joining Date*</label>
-            <input
-              type="date"
-              className="date-input"
-              value={officialdetails.joining_date || ""}
-              onChange={(e) => handleChange("joining_date", e.target.value)}
-              disabled={isEditing ? !rolePermissions.edit : !rolePermissions.create}
-              required
-            />
-          </div>
+<div className="form-group">
+  <label>Joining Date*</label>
+  <Windows11Calendar
+    value={officialdetails.joining_date || ""}
+    onChange={(date) => handleChange("joining_date", date)}
+    disabled={isEditing ? !rolePermissions.edit : !rolePermissions.create}
+  />
+</div>
         </div>
 
         {/* Third Row */}

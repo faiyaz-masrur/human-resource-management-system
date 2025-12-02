@@ -255,10 +255,7 @@ const EmployeesTrainingCertifications = ({ view, employee_id, onNext, onBack }) 
       toast.warning("Title is required.");
       return false;
     }
-    if (!training.institution?.trim()) {
-      toast.warning("Institution is required.");
-      return false;
-    }
+    
     if (!training.issue_date) {
       toast.warning("Issue Date is required.");
       return false;
@@ -486,7 +483,7 @@ const EmployeesTrainingCertifications = ({ view, employee_id, onNext, onBack }) 
                 </div>
 
                 <div className="form-field">
-                  <label className="field-label">Institution*</label>
+                  <label className="field-label">Institution</label>
                   <input 
                     type="text" 
                     className="field-input"
