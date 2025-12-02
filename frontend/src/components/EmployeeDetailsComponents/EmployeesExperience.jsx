@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import api from '../../services/api';
 import { useAuth } from "../../contexts/AuthContext";
 import { toast } from "react-toastify";
+import Windows11Calendar from './Calendar/Windows11Calendar';
 
 const EmployeesExperience = ({ view, employee_id, onNext, onBack }) => {
   const { user } = useAuth();
@@ -131,10 +132,7 @@ const EmployeesExperience = ({ view, employee_id, onNext, onBack }) => {
       toast.warning("Designation is required.");
       return false;
     }
-    if (!experience.department?.trim()) {
-      toast.warning("Department is required.");
-      return false;
-    }
+  
     if (!experience.start_date) {
       toast.warning("Start date is required.");
       return false;
@@ -152,7 +150,7 @@ const EmployeesExperience = ({ view, employee_id, onNext, onBack }) => {
     const saveData = {
       organization: experienceToSave?.organization,
       designation: experienceToSave?.designation,
-      department: experienceToSave?.department,
+      department: experienceToSave?.department ? experienceToSave.department : null,
       start_date: experienceToSave?.start_date,
       end_date: experienceToSave.end_date ? experienceToSave.end_date : null,
       responsibilities: experienceToSave?.responsibilities,
@@ -289,7 +287,7 @@ const EmployeesExperience = ({ view, employee_id, onNext, onBack }) => {
               </div>
               
               <div className="input-group">
-                <label>Department/Division*</label>
+                <label>Department/Division</label>
                 <input 
                   type="text" 
                   placeholder="Enter Department Name"
@@ -302,9 +300,7 @@ const EmployeesExperience = ({ view, employee_id, onNext, onBack }) => {
               {/* Second Row - Two Date Fields with Calendar */}
               <div className="input-group">
                 <label>Start Date*</label>
-                <input 
-                  type="date" 
-                  className="date-input"
+                 <Windows11Calendar
                   value={experience.start_date || ""}
                   onChange={(e) => updateExperience(experience.id, 'start_date', e.target.value)}
                   disabled={!rolePermissions.edit && !experience.isTempId}
@@ -313,9 +309,7 @@ const EmployeesExperience = ({ view, employee_id, onNext, onBack }) => {
               
               <div className="input-group">
                 <label>End Date*</label>
-                <input 
-                  type="date" 
-                  className="date-input"
+                <Windows11Calendar
                   value={experience.end_date || ""}
                   onChange={(e) => updateExperience(experience.id, 'end_date', e.target.value)}
                   disabled={!rolePermissions.edit && !experience.isTempId}
