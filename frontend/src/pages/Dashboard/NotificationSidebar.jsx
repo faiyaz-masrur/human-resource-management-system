@@ -20,12 +20,10 @@ const NotificationSidebar = ({ className, onClose, unreadCount }) => {
   };
 
  
-  const markAllAsRead = async (e) => {
-    e.preventDefault(); // prevent page reload
+  const markAllAsRead = async () => {
     try {
       await api.post('notifications/mark-all-read/');
       fetchNotifications(); // refresh list after marking all as read
-      onClose(); 
     } catch (error) {
       console.error('Error marking all as read:', error);
     }

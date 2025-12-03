@@ -90,7 +90,7 @@ const EmployeesExperience = ({ view, employee_id, onNext, onBack }) => {
     if (!isTempId) {
       try {
         if (!rolePermissions.delete) {
-          alert("You don't have permission to delete.");
+          toast.warning("You don't have permission to delete.");
           return;
         }
 
@@ -100,10 +100,10 @@ const EmployeesExperience = ({ view, employee_id, onNext, onBack }) => {
           await api.delete(`employees/my-work-experience/${id}/`);
         }
         
-        alert("Experience deleted successfully.");
+        toast.success("Experience deleted successfully.");
       } catch (error) {
         console.error("Error deleting experience:", error);
-        alert("Error deleting experience.");
+        toast.error("Error deleting experience.");
         return;
       }
     }
@@ -112,7 +112,7 @@ const EmployeesExperience = ({ view, employee_id, onNext, onBack }) => {
     if (experiences.length > 1) {
       setExperiences(experiences.filter(exp => exp.id !== id));
     } else {
-      alert("You need to have at least one experience section.");
+      toast.warning("You need to have at least one experience section.");
     }
   };
 
@@ -234,6 +234,9 @@ const EmployeesExperience = ({ view, employee_id, onNext, onBack }) => {
     <div className="experience-container">
       {/* Main Content */}
       <div className="experience-content">
+        <div className="section-header">
+          <h2>Work Experience</h2>
+        </div>
         {/* Previous Experience Sections */}
         {(experiences.length === 0 ? [{
           id: `temp-${Date.now()}`,
@@ -254,7 +257,7 @@ const EmployeesExperience = ({ view, employee_id, onNext, onBack }) => {
               {experiences.length > 1 && (
                 <button 
                   className="delete-experience-btn"
-                  onClick={() => removeExperience(experience.id, experience.isTempId)}
+                  onClick={() => removeExperience(experience.id, experience?.isTempId)}
                   title="Delete this experience"
                 >
                 Remove
@@ -302,7 +305,7 @@ const EmployeesExperience = ({ view, employee_id, onNext, onBack }) => {
                 <label>Start Date*</label>
                  <Windows11Calendar
                   value={experience.start_date || ""}
-                  onChange={(e) => updateExperience(experience.id, 'start_date', e.target.value)}
+                  onChange={(date) => updateExperience(experience.id, 'start_date', date)}
                   disabled={!rolePermissions.edit && !experience.isTempId}
                 />
               </div>
@@ -311,7 +314,7 @@ const EmployeesExperience = ({ view, employee_id, onNext, onBack }) => {
                 <label>End Date*</label>
                 <Windows11Calendar
                   value={experience.end_date || ""}
-                  onChange={(e) => updateExperience(experience.id, 'end_date', e.target.value)}
+                  onChange={(date) => updateExperience(experience.id, 'end_date', date)}
                   disabled={!rolePermissions.edit && !experience.isTempId}
                 />
               </div>

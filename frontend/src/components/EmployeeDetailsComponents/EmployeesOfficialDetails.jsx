@@ -20,7 +20,7 @@ const EmployeesOfficialDetails = ({ view, employee_id, set_employee_id, onNext }
     joining_date: "",
     grade: "",
     reporting_manager: "",
-    basic_salary: "",
+    basic_salary: null,
     role: "",
     reviewed_by_rm: false,
     reviewed_by_hr: false,
@@ -486,7 +486,7 @@ const EmployeesOfficialDetails = ({ view, employee_id, set_employee_id, onNext }
             <input
               type="number"
               className="form-input"
-              value={officialdetails.basic_salary || 0}
+              value={officialdetails.basic_salary || ""}
               onChange={(e) => handleChange("basic_salary", e.target.value)}
               disabled={isEditing ? !rolePermissions.edit : !rolePermissions.create}
               required
