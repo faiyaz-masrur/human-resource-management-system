@@ -148,6 +148,7 @@ class EmployeeWorkExperienceView(
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin,
     generics.GenericAPIView
 ):
     serializer_class = WorkExperienceSerializer
@@ -176,11 +177,15 @@ class EmployeeWorkExperienceView(
     def put(self, request, *args, **kwargs):
         return self.update(request, *args, **kwargs)
 
+    def delete(self, request, *args, **kwargs):
+        return self.destroy(request, *args, **kwargs)
+
 
 class EmployeeEducationView(
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin,
     generics.GenericAPIView
 ):
     serializer_class = EducationSerializer
@@ -208,6 +213,9 @@ class EmployeeEducationView(
     
     def put(self, request, *args, **kwargs):
         return self.update(request, *args, **kwargs)
+    
+    def delete(self, request, *args, **kwargs):
+        return self.destroy(request, *args, **kwargs)
     
 
 class EmployeeTrainingCertificateView(
@@ -245,6 +253,7 @@ class EmployeeTrainingCertificateView(
     
     def delete(self, request, *args, **kwargs):
         return self.destroy(request, *args, **kwargs)
+
 
 class EmployeeAttatchmentView(
     mixins.CreateModelMixin,
@@ -385,6 +394,7 @@ class MyWorkExperienceView(
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin,
     generics.GenericAPIView
 ):
     serializer_class = WorkExperienceSerializer
@@ -407,12 +417,16 @@ class MyWorkExperienceView(
     
     def put(self, request, *args, **kwargs):
         return self.update(request, *args, **kwargs)
+
+    def delete(self, request, *args, **kwargs):
+        return self.destroy(request, *args, **kwargs)
     
 
 class MyEducationeView(
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin,
     generics.GenericAPIView
 ):
     serializer_class = EducationSerializer
@@ -435,6 +449,9 @@ class MyEducationeView(
     
     def put(self, request, *args, **kwargs):
         return self.update(request, *args, **kwargs)
+
+    def delete(self, request, *args, **kwargs):
+        return self.destroy(request, *args, **kwargs)
     
 
 class MyTrainingCertificateView(

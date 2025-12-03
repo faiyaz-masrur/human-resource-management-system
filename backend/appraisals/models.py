@@ -91,7 +91,7 @@ class EmployeeAppraisal(models.Model):
     soft_skills_training = models.BooleanField(default=False)
     business_training = models.BooleanField(default=False)
     technical_training = models.BooleanField(default=False)   
-    training_description = models.TextField(max_length=500)
+    training_description = models.TextField(max_length=500, null=True, blank=True)
         
     def __str__(self):
         return f"Self-Appraisal for {self.employee.name}"

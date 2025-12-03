@@ -148,25 +148,48 @@ const EmployeesEducation = ({ view, employee_id, onNext, onBack }) => {
     }));
   };
 
-  const removeEducation = (id) => {
-    if (educations.length > 1) {
-      const updatedEducations = educations.filter(edu => edu.id !== id);
-      const renumberedEducations = updatedEducations.map((edu, index) => ({
-        ...edu,
-        educationNumber: index + 1
-      }));
-      setEducations(renumberedEducations);
+const removeEducation = async (id, isTempId) => {
+  // If it's not a temporary ID (already saved in database), delete from backend
+  if (!isTempId) {
+    try {
+      if (!rolePermissions.delete) {
+        toast.warning("You don't have permission to delete.");
+        return;
+      }
+
+      if(employee_id && (view.isEmployeeProfileView || view.isAddNewEmployeeProfileView)) {
+        await api.delete(`employees/employee-education/${employee_id}/${id}/`);
+      } else if(view.isOwnProfileView) {
+        await api.delete(`employees/my-education/${id}/`);
+      }
       
-      // Remove from custom degree state
-      setShowCustomDegree(prev => {
-        const newState = { ...prev };
-        delete newState[id];
-        return newState;
-      });
-    } else {
-      alert("You need to have at least one education section.");
+      toast.success("Education deleted successfully.");
+    } catch (error) {
+      console.error("Error deleting education:", error);
+      toast.error("Error deleting education.");
+      return;
     }
-  };
+  }
+
+  // Remove from UI (both temporary and saved experiences)
+  if (educations.length > 1) {
+    const updatedEducations = educations.filter(edu => edu.id !== id);
+    const renumberedEducations = updatedEducations.map((edu, index) => ({
+      ...edu,
+      educationNumber: index + 1
+    }));
+    setEducations(renumberedEducations);
+    
+    // Remove from custom degree state
+    setShowCustomDegree(prev => {
+      const newState = { ...prev };
+      delete newState[id];
+      return newState;
+    });
+  } else {
+    toast.warning("You need to have at least one education section.");
+  }
+};
 
   const updateEducation = (id, field, value) => {
     setEducations(educations.map(edu => {
@@ -486,6 +509,9 @@ const EmployeesEducation = ({ view, employee_id, onNext, onBack }) => {
   return (
     <div className="education-container">
       <div className="education-content">
+        <div className="section-header">
+          <h2>Education</h2>
+        </div>
         {/* Education Sections */}
         {educations.map((education) => {
           const hasCertificate = education.certificate_file || education.certificate_name || education.certificate;
@@ -500,12 +526,15 @@ const EmployeesEducation = ({ view, employee_id, onNext, onBack }) => {
                 {educations.length > 1 && (
                   <button 
                     className="delete-education-btn"
-                    onClick={() => removeEducation(education.id)}
+                    onClick={() => removeEducation(education.id, education.isTempId)}
                     title="Delete this education"
                   >
-                     Remove
+                    Remove
                   </button>
                 )}
+
+               
+  
               </div>
               
               <div className="education-grid">
