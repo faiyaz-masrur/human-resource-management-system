@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { toast } from "react-toastify";
+import Windows11Calendar from './Calendar/Windows11Calendar';
 
 
 const EmployeesPersonalDetails = ({ view, employee_id, onNext, onBack }) => {
@@ -316,46 +317,43 @@ const EmployeesPersonalDetails = ({ view, employee_id, onNext, onBack }) => {
           </div>
         </div>
 
-        {/* Third Row */}
-        <div className="form-row">
-          <div className="form-group">
-            <label>Date of Birth</label>
-            <input 
-              type="date" 
-              className="date-input"
-              value={personalDetails.date_of_birth || ""}
-              onChange={(e) => handleChange("date_of_birth", e.target.value)}
-              disabled={personalDetails.id ? !rolePermissions.edit : !rolePermissions.create}
-            />
-          </div>
+      {/* Third Row */}
+<div className="form-row">
+  <div className="form-group">
+    <label>Date of Birth</label>
+    <Windows11Calendar
+      value={personalDetails.date_of_birth || ""}
+      onChange={(date) => handleChange("date_of_birth", date)}
+      disabled={personalDetails.id ? !rolePermissions.edit : !rolePermissions.create}
+    />
+  </div>
 
-          <div className="form-group">
-            <label>Passport Number</label>
-            <input
-              type="text"
-              className="form-input"
-              value={personalDetails.passport_number || ""}
-              onChange={(e) => handleChange("passport_number", e.target.value)}
-              disabled={personalDetails.id ? !rolePermissions.edit : !rolePermissions.create}
-            />
-          </div>
+  <div className="form-group">
+    <label>Passport Number</label>
+    <input
+      type="text"
+      className="form-input"
+      value={personalDetails.passport_number || ""}
+      onChange={(e) => handleChange("passport_number", e.target.value)}
+      disabled={personalDetails.id ? !rolePermissions.edit : !rolePermissions.create}
+    />
+  </div>
 
-          <div className="form-group">
-            <label>Blood Group</label>
-            <select
-              className="form-select"
-              value={personalDetails.blood_group || ""}
-              onChange={(e) => handleChange("blood_group", e.target.value)}
-              disabled={personalDetails.id ? !rolePermissions.edit : !rolePermissions.create}
-            >
-              <option value="">-- Select --</option>
-              {bloodGroupList.map((bloodGroup)=>(
-                <option key={bloodGroup.id} value={bloodGroup.id}>{bloodGroup.name}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
+  <div className="form-group">
+    <label>Blood Group</label>
+    <select
+      className="form-select"
+      value={personalDetails.blood_group || ""}
+      onChange={(e) => handleChange("blood_group", e.target.value)}
+      disabled={personalDetails.id ? !rolePermissions.edit : !rolePermissions.create}
+    >
+      <option value="">-- Select --</option>
+      {bloodGroupList.map((bloodGroup)=>(
+        <option key={bloodGroup.id} value={bloodGroup.id}>{bloodGroup.name}</option>
+      ))}
+    </select>
+  </div>
+</div>
         {/* Fourth Row */}
         <div className="form-row">
           <div className="form-group">

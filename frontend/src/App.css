@@ -1143,7 +1143,7 @@
 }
 
 /* Date input */
-.official-details .date-input {
+/* .official-details .date-input {
   width: 100%;
   height: 35px;
   padding: 6px 10px;
@@ -1153,7 +1153,7 @@
   background-color: white;
   box-sizing: border-box;
   color: #333;
-}
+} */
 
 /* Readonly fields */
 .official-details .form-value {
@@ -1283,8 +1283,8 @@
 
 /* Disabled state for inputs */
 .official-details .form-input:disabled,
-.official-details .form-select:disabled,
-.official-details .date-input:disabled {
+.official-details .form-select:disabled
+ {
   background-color: #f5f5f5;
   color: #666;
   cursor: not-allowed;
@@ -1317,6 +1317,40 @@
     margin-bottom: 10px;
   }
 }
+
+/* FIX FOR CALENDAR SCROLLBAR ISSUE */
+/* Prevent body scrolling when calendar is open */
+body.calendar-open {
+  overflow: hidden !important;
+}
+
+/* Ensure calendar popup stays above everything and doesn't cause scrolling */
+.calendar-popup {
+
+  z-index: 10000 !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+}
+
+/* Fix for OfficialDetails and PersonalDetails containers */
+.official-details,
+.personal-details {
+  position: relative;
+  overflow: visible !important;
+}
+
+.official-details .details-card,
+.personal-details .details-card {
+  position: relative;
+  overflow: visible !important;
+}
+
+
+
+
+
 /* 3. EmployeesPersonalDetails CSS */
 
 /* Form input and select styles */
@@ -1516,6 +1550,7 @@
 
 
 
+
 /* 4. EmployeesAddressDetails CSS */
 /* Address Details - Exact Match to UI Design */
 .address-container {
@@ -1643,6 +1678,34 @@
 .save-btn:disabled {
   background: #c0c4cc;
   cursor: not-allowed;
+}
+
+
+.other-input-container {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.back-to-select-btn {
+  background: #6c757d;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  height: 36px;
+}
+
+.back-to-select-btn:hover {
+  background: #5a6268;
+}
+
+.other-input-container input {
+  flex: 1;
+  height: 36px;
 }
 
 /* This part of nevigation utton done at workexperience*/

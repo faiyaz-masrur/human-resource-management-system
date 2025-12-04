@@ -6,6 +6,9 @@ from django.conf import settings
 from system.models import Employee
 from system.utils.serializers import SmartUpdateSerializer
 from notifications.tasks import send_employee_credentials_email
+import re
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
 
 
 class AddressSerializer(SmartUpdateSerializer):
@@ -77,10 +80,45 @@ class EmployeeOfficialDetailSerializer(SmartUpdateSerializer):
         ]
 
     def validate_email(self, value):
-        if not value.endswith("@sonaliintellect.com"):
+        # 1. Basic Django email validation
+        try:
+            validate_email(value)
+        except ValidationError:
+            raise serializers.ValidationError("Please enter a valid email address.")
+        
+        # 2. Email format regex validation
+        email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(email_pattern, value):
+            raise serializers.ValidationError("Invalid email format.")
+        
+        # 3. Length validation
+        if len(value) > 254:
+            raise serializers.ValidationError("Email address is too long.")
+        
+        # 4. Disposable email detection
+        disposable_domains = [
+            "tempmail.com", "guerrillamail.com", "mailinator.com", 
+            "10minutemail.com", "throwawaymail.com", "fakeinbox.com",
+            "yopmail.com", "trashmail.com", "disposablemail.com"
+        ]
+        
+        domain = value.split('@')[-1].lower()
+        if domain in disposable_domains:
+            raise serializers.ValidationError("Disposable/temporary email addresses are not allowed.")
+        
+        # 5. ALLOW BOTH company AND personal domains
+        allowed_domains = [
+            "sonaliintellect.com",  # Company domain
+            "gmail.com", "yahoo.com", "outlook.com", "hotmail.com",
+            "live.com", "icloud.com", "protonmail.com", "aol.com"
+            # Add more domains as needed
+        ]
+        
+        if domain not in allowed_domains:
             raise serializers.ValidationError(
-                "Email must be a valid Sonali Intellect address (example@sonaliintellect.com)."
+                "Email must be from Sonali Intellect (@sonaliintellect.com) or supported personal email providers."
             )
+        
         return value
     
     def create(self, validated_data):
@@ -129,10 +167,3 @@ class EmployeePersonalDetailSerializer(SmartUpdateSerializer):
             data["employee_name"] = employee.name
 
         return data
-
-
-
-
-
-
-

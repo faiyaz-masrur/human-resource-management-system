@@ -68,6 +68,7 @@ const EmployeeAppraisal = ({ view, appraisalDetails }) => {
           } else if(view?.isAllAppraisal && appraisalId){
             res = await api.get(`appraisals/all-employee-appraisal/${appraisalId}/`);
           } else {
+            console.warn("No permission to view or no appraisal ID.");
             return; 
           }
           console.log("Employee Appraisal Form:", res?.data);
