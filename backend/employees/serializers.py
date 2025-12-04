@@ -5,6 +5,7 @@ from django.utils.crypto import get_random_string
 from django.conf import settings
 from system.models import Employee
 from system.utils.serializers import SmartUpdateSerializer
+from notifications.tasks import send_employee_credentials_email
 
 
 class AddressSerializer(SmartUpdateSerializer):
@@ -85,42 +86,25 @@ class EmployeeOfficialDetailSerializer(SmartUpdateSerializer):
     def create(self, validated_data):
         email = validated_data.get("email")
         raw_password = validated_data.pop("raw_password", None) or get_random_string(8)
-        
+
         try:
             employee = Employee.objects.create_user(
                 password=raw_password,
                 **validated_data
             )
 
-            # Email credentials
-            email_subject = "Welcome to Sonali Intellect Limited! Your Account Credentials"
-
-            email_message = (
-                f"Hello {employee.name},\n\n"
-                f"Welcome to Sonali Intellect Limited!\n\n"
-                f"As part of Sonali Intellect Limited’s initiative to automate employee profiles, your employee account has been created.\n\n"
-                f"Your login details:\n\n"
-                f"• Email: {email}\n"
-                f"• Temporary Password: {raw_password}\n\n"
-                f"Please log in at {settings.LOGIN_URL} and update your password immediately.\n\n"
-                f"This is an automated message. For any assistance, please contact your HR representative.\n\n"
-                f"Thank you,\n"
-                f"Sonali Intellect Limited,\n" 
-                f"HR Team"
-            )
-
-            send_mail(
-                subject=email_subject,
-                message=email_message,
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[email],
-                fail_silently=True,
+            # Send email using Celery (non-blocking)
+            send_employee_credentials_email.delay(
+                email=email,
+                employee_name=employee.name,
+                raw_password=raw_password
             )
 
             return employee
-            
+
         except Exception as e:
             raise serializers.ValidationError(f"Error creating employee: {str(e)}")
+
           
 
 

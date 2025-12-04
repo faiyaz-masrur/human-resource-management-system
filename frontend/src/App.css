@@ -9,7 +9,7 @@
     display: grid;
     
     /* * FIXED: Changed 230px to 200px to remove the gap between Sidebar and Main Content. */
-    grid-template-columns: 200px 1fr 230px; 
+    grid-template-columns: 200px 1fr;
     
     grid-template-rows: 70px 1fr; 
     
@@ -38,7 +38,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0);
     z-index: 999; 
     visibility: hidden;
     opacity: 0;
@@ -696,7 +696,7 @@
 @media (max-width: 1200px) {
   .dashboard-layout {
       /* Keep slim 250px notification sidebar on slightly smaller desktops */
-      grid-template-columns: 200px 1fr 250px; 
+      grid-template-columns: 200px 1fr; 
   }
 }
 
@@ -2940,7 +2940,7 @@ background: #007bff;
 /* Base Container & Card Styling */
 .main-content-card {
   margin: 2rem auto;
-  max-width: 1200px; /* Limit width for desktop */
+  max-width: 80%; /* Limit width for desktop */
   background-color: white;
   padding: 1.5rem 2rem;
   border-radius: 0.75rem;

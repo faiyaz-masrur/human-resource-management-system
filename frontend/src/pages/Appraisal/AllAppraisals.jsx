@@ -33,7 +33,7 @@ const AllAppraisals = () => {
             try {
                 if (rolePermissions?.view) {
                     const res = await api.get(`appraisals/all-appraisal-list/`);
-                    console.log("RM Review Appraisal List:", res?.data);
+                    console.log("All Appraisal List:", res?.data);
                     setAllAppraisalList(Array.isArray(res.data) ? res.data : res.data ? [res.data] : [])
                 }  
             } catch (error) {

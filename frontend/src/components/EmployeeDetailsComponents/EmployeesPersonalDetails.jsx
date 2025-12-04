@@ -147,12 +147,12 @@ const EmployeesPersonalDetails = ({ view, employee_id, onNext, onBack }) => {
     if (!details.emergency_contact_name?.trim()) {
       toast.warning("Emergency Conatact name is required.");
       return false;
-      }
+    }
 
     if (!details.emergency_contact_number?.trim()) {
       toast.warning("Emergency Conatct number is required.");
       return false;
-      }
+    }
     return true;
   };
 
