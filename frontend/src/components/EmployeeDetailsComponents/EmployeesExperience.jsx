@@ -238,19 +238,26 @@ const EmployeesExperience = ({ view, employee_id, onNext, onBack }) => {
           <h2>Work Experience</h2>
         </div>
         {/* Previous Experience Sections */}
-        {(experiences.length === 0 ? [{
-          id: `temp-${Date.now()}`,
-          isTempId: true,
-          organization: '',
-          designation: '',
-          department: '',
-          start_date: '',
-          end_date: '',
-          responsibilities: ''
-        }] : experiences).map((experience, index) => (
+        {experiences.map((experience, index) => (
           <div key={experience.id} className="experience-block">
             <div className="experience-header">
-              <span>{experience.organization === 'Sonali Intellect Limited' ? "Current Experience" : `Previous Experience ${index}`}</span>
+              <span>
+                {
+                  (
+                    experience.organization === 'Sonali Intellect Limited' 
+                    &&
+                    (experience.end_date === null 
+                    || 
+                    experience.end_date === '' 
+                    || 
+                    experience.end_date === undefined)
+                  )
+                  ? 
+                  "Current Experience" 
+                  : 
+                  `Previous Experience ${index}`
+                }
+              </span>
             
               
               {/* Delete Button - Show only if more than one experience exists */}

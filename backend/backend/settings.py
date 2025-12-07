@@ -189,8 +189,8 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 SIMPLE_JWT = { 
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5), 
-    "REFRESH_TOKEN_LIFETIME": timedelta(days=1), 
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=int(os.getenv('ACCESS_TOKEN_LIFETIME'))), 
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=int(os.getenv('REFRESH_TOKEN_LIFETIME'))), 
     "SIGNING_KEY": SECRET_KEY,
     "ALGORITHM": "HS256", 
 }

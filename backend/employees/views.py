@@ -526,7 +526,7 @@ class MyAttatchmentView(
 
 
 class EmployeeListView(generics.ListAPIView):
-    queryset = Employee.objects.all().order_by("name")
+    queryset = Employee.objects.all().order_by('-is_active', 'id')
     serializer_class = EmployeeListSerializer
     permission_classes = [HasRoleWorkspacePermission]
     workspace = "Employee"

@@ -69,7 +69,9 @@ function EmployeeDetails({ view }) {
 
   return (
     <div className="employee-details-container">
-      <h2>Employee Details</h2>
+      {view.isOwnProfileView && (<h2>My Profile Details</h2>)}
+      {view.isAddNewEmployeeProfileView && (<h2>Add New Employee</h2>)}
+      {view.isEmployeeProfileView && (<h2>Employee Profile Details</h2>)}
       
       <div className="tabs-container">
         {tabs.map(tab => (

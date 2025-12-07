@@ -54,7 +54,7 @@ def generate_employee_id():
     if max_id == 0:
         # Generate a random 6-character alphanumeric string
         while True:
-            random_id = '0' + get_random_string(length=3, allowed_chars='0123456789')
+            random_id = '0' + get_random_string(length=3, allowed_chars='123456789')
             if not Employee.objects.filter(id=random_id).exists():
                 return random_id
 

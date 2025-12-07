@@ -5,7 +5,6 @@ from django.utils.crypto import get_random_string
 from django.conf import settings
 from system.models import Employee
 from system.utils.serializers import SmartUpdateSerializer
-from notifications.tasks import send_employee_credentials_email
 import re
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
@@ -122,7 +121,6 @@ class EmployeeOfficialDetailSerializer(SmartUpdateSerializer):
         return value
     
     def create(self, validated_data):
-        email = validated_data.get("email")
         raw_password = validated_data.pop("raw_password", None) or get_random_string(8)
 
         try:
@@ -131,12 +129,7 @@ class EmployeeOfficialDetailSerializer(SmartUpdateSerializer):
                 **validated_data
             )
 
-            # Send email using Celery (non-blocking)
-            send_employee_credentials_email.delay(
-                email=email,
-                employee_name=employee.name,
-                raw_password=raw_password
-            )
+            employee.raw_password_value = raw_password
 
             return employee
 
@@ -158,6 +151,7 @@ class EmployeePersonalDetailSerializer(SmartUpdateSerializer):
             "marital_status", "spouse_name", "spouse_nid",
             "emergency_contact_name", "emergency_contact_relationship", "emergency_contact_number",
         ]
+        read_only_fields = ("id",)
     
     def to_representation(self, instance):
         data = super().to_representation(instance)

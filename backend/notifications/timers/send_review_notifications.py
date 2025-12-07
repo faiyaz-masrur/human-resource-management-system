@@ -35,7 +35,7 @@ def send_review_notification(sender, instance, created, **kwargs):
                 "reviewer_message": f"{employee.name}'s appraisal is now awaiting for your RM review.",
             }
             list.append(dict)
-            employee_message = "Your appraisal is currently under review by Reporting Manager.",
+            employee_message = "Your appraisal is currently under review by Reporting Manager."
     
 
     elif instance.self_appraisal_done == "DONE" and instance.hr_review_done == "PENDING":
@@ -48,7 +48,7 @@ def send_review_notification(sender, instance, created, **kwargs):
                     "reviewer_message" : f"{employee.name}'s appraisal is now awaiting for your HR review.",
                 }
                 list.append(dict)
-                employee_message = "Your appraisal is currently under review by HR.",
+                employee_message = "Your appraisal is currently under review by HR."
 
 
     elif instance.self_appraisal_done == "DONE" and instance.hod_review_done == "PENDING":

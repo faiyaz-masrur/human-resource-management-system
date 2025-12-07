@@ -3,10 +3,9 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
-
-from django.shortcuts import get_object_or_404
-from django.db.models import Count
-
+from django.db import transaction, DatabaseError
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
 from .models import Notification
 from .serializers import NotificationSerializer
 
@@ -26,16 +25,42 @@ class NotificationListView(ListAPIView):
 
 
 
+
 class NotificationMarkReadView(APIView):
-    """
-    Handles marking one or all notifications as read for the authenticated employee.
-    """
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        unread_notifications = Notification.objects.filter(
-            employee=request.user,
-            is_read=False
-        )
-        count = unread_notifications.update(is_read=True)
-        return Response({'detail': f'{count} notifications marked as read.'}, status=status.HTTP_200_OK)
+        try:
+            unread_notifications = Notification.objects.filter(
+                employee=request.user,
+                is_read=False
+            )
+
+            count = unread_notifications.count()
+            if count != 0:
+                with transaction.atomic():
+                    unread_notifications.update(is_read=True)
+
+            # Trigger WebSocket notification
+            try:
+                group_name = f"user_{request.user.id}"
+                channel_layer = get_channel_layer()
+                async_to_sync(channel_layer.group_send)(
+                    group_name,
+                    {"type": "send_notification"}
+                )
+            except Exception as ws_error:
+                print(f"WebSocket notification failed: {ws_error}")
+
+            return Response({'detail': f'{count} notifications marked as read.'}, status=status.HTTP_200_OK)
+
+        except DatabaseError as db_error:
+            return Response(
+                {'detail': f'Failed to mark notifications as read: {db_error}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+        except Exception as e:
+            return Response(
+                {'detail': f'An unexpected error occurred: {e}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
